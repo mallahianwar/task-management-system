@@ -1,8 +1,30 @@
+import { useState } from 'react';
 import PageHeader from '../components/PageHeader';
-import { mockTasks } from '../features/tasks/data/mockTasks';
+import TaskFilters from '../features/tasks/components/TaskFilters';
 import TaskList from '../features/tasks/components/TaskList';
+import { mockTasks } from '../features/tasks/data/mockTasks';
+import type {
+    TaskPriorityFilter,
+    TaskStatusFilter,
+} from '../features/tasks/types/task';
 
 function TasksPage() {
+    const [statusFilter, setStatusFilter] =
+        useState<TaskStatusFilter>('all');
+
+    const [priorityFilter, setPriorityFilter] =
+        useState<TaskPriorityFilter>('all');
+
+    const filteredTasks = mockTasks.filter((task) => {
+        const matchesStatus =
+            statusFilter === 'all' || task.status === statusFilter;
+
+        const matchesPriority =
+            priorityFilter === 'all' || task.priority === priorityFilter;
+
+        return matchesStatus && matchesPriority;
+    });
+
     return (
         <>
             <PageHeader
@@ -17,7 +39,7 @@ function TasksPage() {
                             All Tasks
                         </h3>
                         <p className="mt-1 text-sm text-slate-500">
-                            Showing {mockTasks.length} tasks in your workspace.
+                            Showing {filteredTasks.length} of {mockTasks.length} tasks.
                         </p>
                     </div>
 
@@ -29,7 +51,14 @@ function TasksPage() {
                     </button>
                 </div>
 
-                <TaskList tasks={mockTasks} />
+                <TaskFilters
+                    statusFilter={statusFilter}
+                    priorityFilter={priorityFilter}
+                    onStatusChange={setStatusFilter}
+                    onPriorityChange={setPriorityFilter}
+                />
+
+                <TaskList tasks={filteredTasks} />
             </section>
         </>
     );
